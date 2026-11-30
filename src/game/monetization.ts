@@ -1,7 +1,5 @@
 import { Language, detectBrowserLanguage } from './i18n';
 
-export type RewardType = 'CONTINUE' | 'START_BOOST' | 'UNLOCK_SKIN';
-
 export type PaletteId = 'spectrum' | 'green_phosphor' | 'amber' | 'gameboy';
 export type SkinId = 'lancer_01' | 'crimson_lance' | 'void_phantom' | 'gold_valkyrie';
 
@@ -21,15 +19,6 @@ export interface UnlockState {
   selectedSkin: SkinId;
   selectedPalette: PaletteId;
   dataShards: number;
-}
-
-export interface AdOverlayRequest {
-  kind: 'interstitial' | 'rewarded';
-  title: string;
-  subtitle: string;
-  rewardType?: RewardType;
-  durationMs: number;
-  onComplete: (success: boolean) => void;
 }
 
 const STORAGE_KEYS = {
@@ -55,15 +44,6 @@ const DEFAULT_UNLOCKS: UnlockState = {
   selectedPalette: 'spectrum',
   dataShards: 0,
 };
-
-let lastInterstitialTime = 0;
-const INTERSTITIAL_COOLDOWN_MS = 120_000; // 120 seconds cooldown
-
-let adOverlayHandler: ((req: AdOverlayRequest) => void) | null = null;
-
-export function registerAdOverlayHandler(handler: ((req: AdOverlayRequest) => void) | null): void {
-  adOverlayHandler = handler;
-}
 
 export function loadHiScore(): number {
   try {
@@ -169,110 +149,30 @@ function applyUnlockToStorage(id: string): void {
 }
 
 /**
- * Isolated monetization facade per VOID LANCE GDD v2.0 (Section 7).
- * Includes 1.5s Simulated Ad overlay in dev/standalone mode.
+ * Isolated platform hook facade for web portals (itch.io / Poki / CrazyGames).
+ * Executes cleanly without simulated placeholder popups in production builds.
  */
 export const MonetizationSDK = {
-  onGameStart: (): void => {
-    // Session analytics hook
+  onGameStart: (): void => {},
+
+  onMenuStartBoost: (onSuccessCallback: () => void): void => {
+    onSuccessCallback();
   },
 
-  onMenuStartBoost: (onSuccessCallback: () => void, onFailCallback?: () => void): void => {
-    const isRu = loadSettings().language === 'ru';
-    if (adOverlayHandler) {
-      adOverlayHandler({
-        kind: 'rewarded',
-        title: 'Simulated Ad · Start Boost',
-        subtitle: isRu ? 'Награда: старт с Mag-Core Ур.2 и Speed +1' : 'Reward: Start with Mag-Core Lv.2 & Speed +1',
-        rewardType: 'START_BOOST',
-        durationMs: 1500,
-        onComplete: (ok) => (ok ? onSuccessCallback() : onFailCallback?.()),
-      });
-    } else {
-      onSuccessCallback();
-    }
+  onReviveContinue: (onSuccessCallback: () => void): void => {
+    onSuccessCallback();
   },
 
-  onReviveContinue: (onSuccessCallback: () => void, onFailCallback?: () => void): void => {
-    const isRu = loadSettings().language === 'ru';
-    if (adOverlayHandler) {
-      adOverlayHandler({
-        kind: 'rewarded',
-        title: 'Simulated Ad · Continue + Max Pod',
-        subtitle: isRu
-          ? 'Награда: возрождение на последнем чекпоинте, 3 жизни, Mag-Core'
-          : 'Reward: Respawn at last checkpoint, 3 lives & Mag-Core',
-        rewardType: 'CONTINUE',
-        durationMs: 1500,
-        onComplete: (ok) => (ok ? onSuccessCallback() : onFailCallback?.()),
-      });
-    } else {
-      onSuccessCallback();
-    }
+  onUnlockSkin: (id: string, onSuccessCallback?: () => void): void => {
+    applyUnlockToStorage(id);
+    onSuccessCallback?.();
   },
 
-  onUnlockSkin: (id: string, onSuccessCallback?: () => void, onFailCallback?: () => void): void => {
-    const isRu = loadSettings().language === 'ru';
-    if (adOverlayHandler) {
-      adOverlayHandler({
-        kind: 'rewarded',
-        title: 'Simulated Ad · Hangar Unlock',
-        subtitle: isRu ? `Разблокировка облика или палитры (${id})` : `Unlock ship frame or palette (${id})`,
-        rewardType: 'UNLOCK_SKIN',
-        durationMs: 1500,
-        onComplete: (ok) => {
-          if (ok) {
-            applyUnlockToStorage(id);
-            onSuccessCallback?.();
-          } else {
-            onFailCallback?.();
-          }
-        },
-      });
-    } else {
-      applyUnlockToStorage(id);
-      onSuccessCallback?.();
-    }
+  onLevelComplete: (_levelIndex = 1, _score = 0, onAfterAd?: () => void): void => {
+    onAfterAd?.();
   },
 
-  onLevelComplete: (levelIndex = 1, score = 0, onAfterAd?: () => void): void => {
-    const isRu = loadSettings().language === 'ru';
-    if (adOverlayHandler) {
-      adOverlayHandler({
-        kind: 'interstitial',
-        title: `Simulated Ad · Sector ${String(levelIndex).padStart(2, '0')} Clear`,
-        subtitle: isRu
-          ? `Счёт: ${score.toLocaleString('ru-RU')} · Межсекторная пауза`
-          : `Score: ${score.toLocaleString('en-US')} · Inter-sector break`,
-        durationMs: 1500,
-        onComplete: () => onAfterAd?.(),
-      });
-    } else {
-      onAfterAd?.();
-    }
-  },
-
-  onGameOverRestart: (score = 0, onAfterAd?: () => void): void => {
-    const now = Date.now();
-    if (now - lastInterstitialTime < INTERSTITIAL_COOLDOWN_MS) {
-      onAfterAd?.();
-      return;
-    }
-    lastInterstitialTime = now;
-    const isRu = loadSettings().language === 'ru';
-
-    if (adOverlayHandler) {
-      adOverlayHandler({
-        kind: 'interstitial',
-        title: 'Simulated Ad · Restart Sector',
-        subtitle: isRu
-          ? `Итоговый счёт: ${score.toLocaleString('ru-RU')} · Кулдаун 120 сек`
-          : `Final score: ${score.toLocaleString('en-US')} · 120s cooldown`,
-        durationMs: 1500,
-        onComplete: () => onAfterAd?.(),
-      });
-    } else {
-      onAfterAd?.();
-    }
+  onGameOverRestart: (_score = 0, onAfterAd?: () => void): void => {
+    onAfterAd?.();
   },
 };

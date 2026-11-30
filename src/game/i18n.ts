@@ -93,12 +93,6 @@ export interface TranslationBundle {
     auto: string;
     exitMenu: string;
   };
-  ad: {
-    rewardedTitle: string;
-    interstitialTitle: string;
-    completingIn: string;
-    cancel: string;
-  };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationBundle> = {
@@ -142,7 +136,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       title: 'SHIP DESTROYED',
       score: 'SCORE',
       hi: 'HI',
-      continueAd: '▶ CONTINUE + MAX POD (WATCH AD)',
+      continueAd: '▶ CONTINUE + MAX POD',
       restart: 'RESTART SECTOR',
       hangar: 'HANGAR / SKINS',
       mainMenu: 'В ГЛАВНОЕ МЕНЮ',
@@ -168,7 +162,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       active: 'Активна',
       apply: 'Применить',
       shardsUnit: 'осколков',
-      watchAd: 'За рекламу',
+      watchAd: 'Открыть бесплатно',
       skins: {
         lancer_01: { name: 'Lancer-01', desc: 'Базовый перехватчик с раздвоенным носом' },
         crimson_lance: { name: 'Crimson Striker', desc: 'Стреловидное крыло, багровая плазма' },
@@ -200,12 +194,6 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       off: 'Выкл',
       auto: 'Авто',
       exitMenu: 'Выйти в главное меню',
-    },
-    ad: {
-      rewardedTitle: 'Rewarded Video SDK',
-      interstitialTitle: 'Interstitial Ad SDK',
-      completingIn: 'Завершение через',
-      cancel: 'Отменить просмотр',
     },
   },
   en: {
@@ -248,7 +236,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       title: 'SHIP DESTROYED',
       score: 'SCORE',
       hi: 'HI',
-      continueAd: '▶ CONTINUE + MAX POD (WATCH AD)',
+      continueAd: '▶ CONTINUE + MAX POD',
       restart: 'RESTART SECTOR',
       hangar: 'HANGAR / SKINS',
       mainMenu: 'MAIN MENU',
@@ -274,7 +262,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       active: 'Active',
       apply: 'Apply',
       shardsUnit: 'shards',
-      watchAd: 'Watch Ad',
+      watchAd: 'Unlock Free',
       skins: {
         lancer_01: { name: 'Lancer-01', desc: 'Standard twin-prong tactical interceptor' },
         crimson_lance: { name: 'Crimson Striker', desc: 'Swept-wing assault hull, crimson plasma trim' },
@@ -306,12 +294,6 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
       off: 'Off',
       auto: 'Auto',
       exitMenu: 'Return to Main Menu',
-    },
-    ad: {
-      rewardedTitle: 'Rewarded Video SDK',
-      interstitialTitle: 'Interstitial Ad SDK',
-      completingIn: 'Completing in',
-      cancel: 'Cancel Ad',
     },
   },
 };

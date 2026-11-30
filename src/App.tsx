@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { TRANSLATIONS } from './game/i18n';
 import {
-  AdOverlayRequest,
   GameSettings,
   MonetizationSDK,
   PaletteId,
@@ -21,7 +20,6 @@ import {
   loadHiScore,
   loadSettings,
   loadUnlockState,
-  registerAdOverlayHandler,
   saveSettings,
   saveUnlockState,
 } from './game/monetization';
@@ -80,8 +78,6 @@ export default function App() {
 
   const [showHangar, setShowHangar] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const [adOverlay, setAdOverlay] = useState<AdOverlayRequest | null>(null);
-  const [adRemainingMs, setAdRemainingMs] = useState(0);
 
   // Touch detection & Virtual Thumbstick state
   const [isTouchDevice, setIsTouchDevice] = useState(false);
@@ -138,32 +134,6 @@ export default function App() {
   useEffect(() => {
     engineRef.current?.applyCosmetics(unlocks.selectedSkin, unlocks.selectedPalette);
   }, [unlocks.selectedSkin, unlocks.selectedPalette]);
-
-  useEffect(() => {
-    registerAdOverlayHandler((req) => {
-      setAdOverlay(req);
-      setAdRemainingMs(req.durationMs);
-    });
-    return () => registerAdOverlayHandler(null);
-  }, []);
-
-  useEffect(() => {
-    if (!adOverlay) return;
-    const interval = window.setInterval(() => {
-      setAdRemainingMs((prev) => {
-        const next = prev - 100;
-        if (next <= 0) {
-          clearInterval(interval);
-          const done = adOverlay.onComplete;
-          setAdOverlay(null);
-          done(true);
-          return 0;
-        }
-        return next;
-      });
-    }, 100);
-    return () => clearInterval(interval);
-  }, [adOverlay]);
 
   const showTouchUI = useMemo(() => {
     if (snap.phase !== 'PLAYING') return false;
@@ -1017,43 +987,6 @@ export default function App() {
                       )}
                     </button>
                   </div>
-                </div>
-              </div>
-            )}
-
-            {/* ==================== SIMULATED AD OVERLAY (1.5s) ==================== */}
-            {adOverlay && (
-              <div className="absolute inset-0 bg-black/95 flex items-center justify-center p-4 z-50">
-                <div className="w-full max-w-sm bg-[#0E0E14] border border-zinc-600 p-6 flex flex-col gap-4 text-center">
-                  <div className="font-pixel text-sm text-amber-400">
-                    {adOverlay.kind === 'rewarded' ? t.ad.rewardedTitle : t.ad.interstitialTitle}
-                  </div>
-                  <div className="text-base font-semibold text-white">{adOverlay.title}</div>
-                  <div className="text-xs text-zinc-400">{adOverlay.subtitle}</div>
-                  <div className="w-full h-2 bg-zinc-800 overflow-hidden">
-                    <div
-                      className="h-full bg-cyan-400 transition-all duration-100"
-                      style={{
-                        width: `${Math.max(0, Math.min(100, 100 - (adRemainingMs / adOverlay.durationMs) * 100))}%`,
-                      }}
-                    />
-                  </div>
-                  <div className="text-xs font-mono-tabular text-zinc-400">
-                    {t.ad.completingIn} {(adRemainingMs / 1000).toFixed(1)} s
-                  </div>
-                  {adOverlay.kind === 'rewarded' && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const done = adOverlay.onComplete;
-                        setAdOverlay(null);
-                        done(false);
-                      }}
-                      className="px-3 py-2 text-xs text-zinc-400 hover:text-zinc-200 underline cursor-pointer"
-                    >
-                      {t.ad.cancel}
-                    </button>
-                  )}
                 </div>
               </div>
             )}

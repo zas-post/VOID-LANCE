@@ -27,7 +27,6 @@ export type GamePhase =
   | 'TITLE'
   | 'PLAYING'
   | 'PAUSED'
-  | 'REVIVE_OFFER'
   | 'GAME_OVER'
   | 'SECTOR_CLEAR';
 

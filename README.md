@@ -19,8 +19,6 @@
 2. Архив для itch.io (`Kind of project: HTML`):
    - Запакуйте **содержимое папки `dist/`** в `.zip` (`index.html` должен лежать в корне архива). Конфигурация `base: './'` в `vite.config.ts` уже настроена для корректной работы на поддоменах/подпутях itch.io.
    - Рекомендуемый размер viewport в настройках страницы itch.io: `960 × 540` или `1280 × 720` (`16:9`), включить **Mobile friendly** и **Fullscreen button**.
-3. Альтернативный однофайловый вариант:
-   - Можно загрузить напрямую `public/void-lance-standalone.html`, переименовав его в `index.html` внутри `.zip` (нулевая зависимость от сборки).
 
 ## Структура для Git
 
@@ -29,7 +27,6 @@
 - `src/game/monetization.ts` — изолированный фасад `MonetizationSDK` и `localStorage`
 - `src/game/i18n.ts` — двуязычная локализация (`EN / RU`) с автоопределением по языку браузера
 - `src/App.tsx` — UI-оболочка, Hangar/Skins, Settings и мобильный Touch-интерфейс
-- `public/void-lance-standalone.html` — автономная однофайловая версия
 
 ---
 
