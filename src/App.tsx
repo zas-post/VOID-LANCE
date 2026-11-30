@@ -23,6 +23,7 @@ import {
   saveSettings,
   saveUnlockState,
 } from './game/monetization';
+import coverArtUrl from './assets/images/void_lance_cover_1796062583658.jpg';
 import { EngineSnapshot, VIRTUAL_HEIGHT, VIRTUAL_WIDTH, VoidLanceEngine } from './game/voidLanceEngine';
 
 interface SkinMeta {
@@ -403,12 +404,20 @@ export default function App() {
             {snap.phase === 'TITLE' && !showHangar && !showSettings && (
               <div className="absolute inset-0 bg-black/80 flex items-center justify-center p-4 overflow-y-auto">
                 <div className="w-full max-w-2xl bg-[#0B0B10] border border-zinc-700 p-5 sm:p-7 flex flex-col gap-5">
-                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-zinc-800 pb-4">
-                    <div>
-                      <p className="text-xs text-zinc-400 mb-1">{t.title.subtitle}</p>
-                      <h1 className="font-pixel text-2xl sm:text-4xl text-cyan-400 tracking-wide">VOID LANCE</h1>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-4">
+                    <div className="flex items-center gap-4">
+                      <img
+                        src={coverArtUrl}
+                        alt="VOID LANCE Cover Art"
+                        referrerPolicy="no-referrer"
+                        className="hidden sm:block w-28 aspect-[4/3] object-cover border border-zinc-700 shrink-0"
+                      />
+                      <div>
+                        <p className="text-xs text-zinc-400 mb-1">{t.title.subtitle}</p>
+                        <h1 className="font-pixel text-2xl sm:text-4xl text-cyan-400 tracking-wide">VOID LANCE</h1>
+                      </div>
                     </div>
-                    <div className="text-left sm:text-right font-mono-tabular text-xs text-zinc-300">
+                    <div className="text-left sm:text-right font-mono-tabular text-xs text-zinc-300 shrink-0">
                       <div>HI: {String(snap.hiScore).padStart(6, '0')}</div>
                       <div className="text-amber-400">
                         {t.header.shards}: {unlocks.dataShards}
