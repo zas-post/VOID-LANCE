@@ -1,0 +1,6 @@
+{
+  "name": "VOID LANCE — 8-Bit Tactical Shmup",
+  "description": "Горизонтальный 8-битный тактический скролл-шутер в эстетике ZX Spectrum с дроном Mag-Core, зарядом Plasma Surge и процедурным звуком WebAudio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
